@@ -123,18 +123,102 @@ def plot_probabilities(axes, xx, yy, probabilities, class_names):
 # Task 2 - 3D decision boundary of the binary classifier (TODO C)
 # ---------------------------------------------------------------------------
 def plot_boundary_3d(ax, model, X, y):
-    # TODO C: observed points + linear binary 0.5 boundary plane.
-    # The supplied binary model is fitted in raw feature units.
-    raise NotImplementedError("TODO C: 3D decision boundary")
+    """Draw observed flowers and the plane where P(virginica) = 0.5.
+
+    The supplied binary model is fitted in raw centimetres on
+        x2 = sepal width, x3 = petal length, x4 = petal width.
+    Its logit is linear:  s = w2*x2 + w3*x3 + w4*x4 + b.  Setting s = 0 and
+    solving for x4 gives one x4 value for every (x2, x3) grid point.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y)
+    coefficients = np.asarray(model.coef_).ravel()[:3]
+    intercept = float(np.ravel(model.intercept_)[0])
+    w2, w3, w4 = coefficients
+
+    x2_lo, x2_hi = X[:, 0].min() - 0.10, X[:, 0].max() + 0.10
+    x3_lo, x3_hi = X[:, 1].min() - 0.10, X[:, 1].max() + 0.10
+    z_lo, z_hi = X[:, 2].min() - 0.05, X[:, 2].max() + 0.05
+    x2_grid, x3_grid = np.meshgrid(np.linspace(x2_lo, x2_hi, 24),
+                                   np.linspace(x3_lo, x3_hi, 24))
+    # w2*x2 + w3*x3 + w4*x4 + b = 0  ->  x4 = -(w2*x2 + w3*x3 + b) / w4
+    x4_grid = -(w2 * x2_grid + w3 * x3_grid + intercept) / w4
+    # 3D artists are not clipped by the axes box: hide the part of the plane
+    # that lies outside the plotted petal-width range, otherwise it floats
+    # above/below the cube and hides the measured points.
+    x4_grid = np.where((x4_grid >= z_lo) & (x4_grid <= z_hi), x4_grid, np.nan)
+
+    ax.plot_surface(x2_grid, x3_grid, x4_grid, color="#94A3B8",
+                    alpha=0.35, linewidth=0, edgecolor="none",
+                    antialiased=True, shade=False, zorder=1)
+
+    for class_id, name, color in ((1, "versicolor", CLASS_COLORS[1]),
+                                  (2, "virginica", CLASS_COLORS[2])):
+        mask = y == class_id
+        ax.scatter(X[mask, 0], X[mask, 1], X[mask, 2], s=18, c=color,
+                   edgecolors="white", linewidths=0.3, alpha=0.95,
+                   label=f"{name} (observed)", depthshade=False, zorder=3)
+
+    ax.set_xlim(x2_lo, x2_hi)
+    ax.set_ylim(x3_lo, x3_hi)
+    ax.set_zlim(z_lo, z_hi)
+    ax.set_box_aspect((1.05, 1.25, 0.85))
+    ax.view_init(elev=22, azim=-62)
+    _style_3d(ax, "$P(\\mathrm{virginica}) = 0.5$ decision plane")
+    ax.legend(loc="upper left", framealpha=0.9)
+    return ax
 
 
 # ---------------------------------------------------------------------------
 # Task 3 - probability through the three-feature space (TODO D)
 # ---------------------------------------------------------------------------
 def plot_probability_3d(ax, model, X, y):
-    # TODO D: sample a 3D grid and show a class probability with a fixed scale.
-    # Supplement the volume with slices if helpful. Label all three features.
-    raise NotImplementedError("TODO D: 3D probability view")
+    """Sample a 3D probe grid and colour every probe by P(virginica).
+
+    The probe grid is a set of chosen model inputs, not new flowers.  All
+    probes share a fixed 0-1 colour scale; observed flowers are overlaid so
+    the probability field can be related to the measured data.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y)
+    n_x2, n_x3, n_x4 = 11, 15, 11
+    x2_values = np.linspace(X[:, 0].min() - 0.05, X[:, 0].max() + 0.05, n_x2)
+    x3_values = np.linspace(X[:, 1].min() - 0.05, X[:, 1].max() + 0.05, n_x3)
+    x4_values = np.linspace(X[:, 2].min() - 0.05, X[:, 2].max() + 0.05, n_x4)
+    x2_grid, x3_grid, x4_grid = np.meshgrid(x2_values, x3_values, x4_values,
+                                            indexing="ij")
+    probes = np.column_stack([x2_grid.ravel(), x3_grid.ravel(),
+                              x4_grid.ravel()])
+    # The binary model.classes_ is [1, 2]: column 1 is P(virginica).
+    probability = model.predict_proba(probes)[:, 1]
+
+    scatter = ax.scatter(probes[:, 0], probes[:, 1], probes[:, 2],
+                         c=probability, cmap=PROB_CMAP, vmin=0.0, vmax=1.0,
+                         s=9, alpha=0.72, linewidths=0,
+                         depthshade=False, zorder=1)
+    for class_id, name, color in ((1, "versicolor", CLASS_COLORS[1]),
+                                  (2, "virginica", CLASS_COLORS[2])):
+        mask = y == class_id
+        ax.scatter(X[mask, 0], X[mask, 1], X[mask, 2], s=24, c=color,
+                   edgecolors="white", linewidths=0.35, alpha=0.95,
+                   depthshade=False, zorder=3,
+                   label=f"{name} (observed)")
+
+    colorbar = ax.figure.colorbar(
+        ScalarMappable(norm=plt.Normalize(0.0, 1.0), cmap=PROB_CMAP),
+        ax=ax, shrink=0.60, pad=0.035, fraction=0.030)
+    colorbar.set_label("$P(\\mathrm{virginica})$", fontsize=8, labelpad=4)
+    colorbar.ax.tick_params(labelsize=8)
+    ax.figure.subplots_adjust(left=0.02, right=0.82, bottom=0.06, top=0.94)
+
+    ax.set_xlim(x2_values.min(), x2_values.max())
+    ax.set_ylim(x3_values.min(), x3_values.max())
+    ax.set_zlim(x4_values.min(), x4_values.max())
+    ax.set_box_aspect((1.0, 1.25, 0.85))
+    ax.view_init(elev=22, azim=-60)
+    _style_3d(ax, "$P(\\mathrm{virginica})$ on a 3D probe grid")
+    ax.legend(loc="upper left", framealpha=0.9)
+    return ax
 
 
 # ---------------------------------------------------------------------------
