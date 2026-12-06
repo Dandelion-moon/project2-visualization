@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行日志与中间文件
+outputs/run_log.txt
+outputs/extension_log.txt
+*.log
+
+# LaTeX 编译中间产物（最终 PDF 用带姓名学号的文件名提交）
+*.aux
+*.xdv
+*.synctex.gz
+report/main.pdf
+
+# 操作系统
+Thumbs.db
+.DS_Store

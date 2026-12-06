@@ -1,0 +1,134 @@
+{
+  "task1": {
+    "train_rows": 105,
+    "validation_rows": 45,
+    "validation_size": 45,
+    "models": {
+      "logistic": {
+        "validation_accuracy": 0.9111111111111111,
+        "correct": 41,
+        "errors": [
+          {
+            "index": 133,
+            "petal_length_cm": 5.1,
+            "petal_width_cm": 1.5,
+            "true": "virginica",
+            "predicted": "versicolor",
+            "predicted_probability": 0.6201477651717237
+          },
+          {
+            "index": 134,
+            "petal_length_cm": 5.6,
+            "petal_width_cm": 1.4,
+            "true": "virginica",
+            "predicted": "versicolor",
+            "predicted_probability": 0.5959005222525221
+          },
+          {
+            "index": 77,
+            "petal_length_cm": 5.0,
+            "petal_width_cm": 1.7,
+            "true": "versicolor",
+            "predicted": "virginica",
+            "predicted_probability": 0.547360460777772
+          },
+          {
+            "index": 106,
+            "petal_length_cm": 4.5,
+            "petal_width_cm": 1.7,
+            "true": "virginica",
+            "predicted": "versicolor",
+            "predicted_probability": 0.5734038344281609
+          }
+        ]
+      },
+      "forest": {
+        "validation_accuracy": 0.9555555555555556,
+        "correct": 43,
+        "errors": [
+          {
+            "index": 77,
+            "petal_length_cm": 5.0,
+            "petal_width_cm": 1.7,
+            "true": "versicolor",
+            "predicted": "virginica",
+            "predicted_probability": 0.56
+          },
+          {
+            "index": 106,
+            "petal_length_cm": 4.5,
+            "petal_width_cm": 1.7,
+            "true": "virginica",
+            "predicted": "versicolor",
+            "predicted_probability": 0.8207142857142854
+          }
+        ]
+      }
+    }
+  },
+  "task2": {
+    "coefficients": [
+      -0.6068884868231872,
+      2.794962156159847,
+      2.4374146967582386
+    ],
+    "intercept": -15.980358188671964,
+    "classes": [
+      1,
+      2
+    ],
+    "probe_x2_cm": 3.0,
+    "probe_x3_cm": 5.0,
+    "x4_at_probability_0_5_cm": 1.5697832926958024,
+    "probabilities": {
+      "x4=1.20cm": 0.28878029175385894,
+      "x4=boundary": 0.5,
+      "x4=1.90cm": 0.6910163358071103
+    },
+    "samples_virginica_high": 0.9905035805850539,
+    "samples_versicolor_low": 0.011542278811580063
+  },
+  "task4": {
+    "extension": "replay of 301 saved classifier states",
+    "selected_epochs": [
+      0,
+      2,
+      5,
+      15,
+      60,
+      300
+    ],
+    "animation_epochs": 151,
+    "train_accuracy_max_error_vs_csv": 0.0,
+    "validation_accuracy_max_error_vs_csv": 0.0,
+    "final_train_accuracy": 0.9714285714285714,
+    "final_validation_accuracy": 0.9111111111111111,
+    "validation_correct": 41,
+    "validation_total": 45,
+    "validation_confusion_matrix": [
+      [
+        15,
+        0,
+        0
+      ],
+      [
+        0,
+        14,
+        1
+      ],
+      [
+        0,
+        3,
+        12
+      ]
+    ],
+    "selected_epoch_validation_accuracy": {
+      "0": 0.26666666666666666,
+      "2": 0.6,
+      "5": 0.6444444444444445,
+      "15": 0.6888888888888889,
+      "60": 0.8,
+      "300": 0.9111111111111111
+    }
+  }
+}
