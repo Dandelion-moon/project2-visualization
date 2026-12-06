@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Task #4 extension: replay the saved classifier states of Project 2.
 
 Question answered by this extension
@@ -34,7 +34,7 @@ from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from tasks import CLASS_COLORS, CLASS_NAMES, draw_frame
+from tasks import CLASS_COLORS, draw_frame
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -70,7 +70,7 @@ def replay_accuracy(states, scaler, X, y, train, validation):
     return predictions, train_accuracy, validation_accuracy
 
 
-def accuracy_figure(history, train_accuracy, validation_accuracy, out_path):
+def accuracy_figure(history, out_path):
     """Recorded accuracy curves with the replayed epochs marked."""
     fig, ax = plt.subplots(figsize=(7.2, 4.0), layout="constrained")
     epochs = np.arange(len(history))
@@ -161,8 +161,7 @@ def make_extension(output_dir=OUTPUTS):
     replay_figure(X, y, grid, xx, yy, scaler, states["weights"],
                   states["biases"], history,
                   output_dir / "extension_learning_replay.png")
-    accuracy_figure(history, train_accuracy, validation_accuracy,
-                    output_dir / "extension_accuracy.png")
+    accuracy_figure(history, output_dir / "extension_accuracy.png")
     animation_figure(X, y, scaler, states["weights"], states["biases"],
                      output_dir / "extension_learning.gif")
 
@@ -195,3 +194,4 @@ def make_extension(output_dir=OUTPUTS):
 if __name__ == "__main__":
     result = make_extension()
     print(json.dumps(result, ensure_ascii=False, indent=2))
+

@@ -9,7 +9,6 @@ Task 4's optional replay hook is draw_frame(), used by extension.py.
 """
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.cm import ScalarMappable
 
 # ---------------------------------------------------------------------------
@@ -19,9 +18,7 @@ from matplotlib.cm import ScalarMappable
 CLASS_NAMES = ("setosa", "versicolor", "virginica")
 CLASS_COLORS = ("#4C78A8", "#F58518", "#54A24B")
 REGION_COLORS = ("#DCE9F7", "#FBE3CF", "#D9EFE4")
-CLASS_CMAP = ListedColormap(REGION_COLORS)
 CLASS_BOUNDS = (-0.5, 0.5, 1.5, 2.5)
-CLASS_NORM = BoundaryNorm(CLASS_BOUNDS, CLASS_CMAP.N)
 PROB_LEVELS = np.linspace(0.0, 1.0, 11)
 PROB_CMAP = "viridis"
 POINT_SIZE = 16
@@ -272,7 +269,10 @@ def draw_frame(ax, state, grid, shape, X, y, *, scaler=None, xx=None, yy=None,
     _scatter_species(ax, X_to_plot, y, s=12, legend=False)
     _style_2d(ax, title)
     if annotate:
-        accuracy = float((labels.ravel() == np.asarray(y)).mean()) * 100.0
+        model_X = scaler.transform(X_to_plot) if scaler is not None else X_to_plot
+        observed_probability = softmax(model_X @ weights + biases)
+        accuracy = float((observed_probability.argmax(axis=1)
+                          == np.asarray(y)).mean()) * 100.0
         ax.text(0.03, 0.05, f"accuracy (all 150) = {accuracy:.1f}%",
                 transform=ax.transAxes, fontsize=8, va="bottom",
                 bbox=dict(boxstyle="round,pad=0.25", fc="white",
