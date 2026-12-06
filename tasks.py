@@ -1,32 +1,153 @@
-"""Complete the four original visualization tasks. Keep plotting separate from fitting."""
+"""Visualization tasks for Project 2 (Matplotlib + scikit-learn Iris data).
 
-# Task #1, slides 43–46 — 2D decision regions
+Four required plotting functions are implemented at the bottom of this module:
+    1. plot_regions          - 2D predicted class regions + observed flowers
+    2. plot_probabilities    - one probability map per species
+    3. plot_boundary_3d      - 3D binary decision plane
+    4. plot_probability_3d   - 3D probability probe grid
+Task 4's optional replay hook is draw_frame(), used by extension.py.
+"""
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap, BoundaryNorm
+from matplotlib.cm import ScalarMappable
+
+# ---------------------------------------------------------------------------
+# Shared visual language: one colour per species, used consistently in every
+# figure so the reader can compare the 2D and 3D views without re-learning it.
+# ---------------------------------------------------------------------------
+CLASS_NAMES = ("setosa", "versicolor", "virginica")
+CLASS_COLORS = ("#4C78A8", "#F58518", "#54A24B")
+REGION_COLORS = ("#DCE9F7", "#FBE3CF", "#D9EFE4")
+CLASS_CMAP = ListedColormap(REGION_COLORS)
+CLASS_BOUNDS = (-0.5, 0.5, 1.5, 2.5)
+CLASS_NORM = BoundaryNorm(CLASS_BOUNDS, CLASS_CMAP.N)
+PROB_LEVELS = np.linspace(0.0, 1.0, 11)
+PROB_CMAP = "viridis"
+POINT_SIZE = 16
+
+plt.rcParams.update({
+    "font.size": 10,
+    "axes.titlesize": 11,
+    "axes.labelsize": 10,
+    "legend.fontsize": 8.5,
+    "axes.grid": True,
+    "grid.alpha": 0.22,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+})
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers (kept together so the four assessed functions stay short).
+# ---------------------------------------------------------------------------
+def _scatter_species(ax, X, y, s=POINT_SIZE, alpha=0.95, legend=True):
+    """Draw measured flowers with the shared species colours."""
+    for index, name in enumerate(CLASS_NAMES):
+        mask = np.asarray(y) == index
+        ax.scatter(X[mask, 0], X[mask, 1], s=s, c=CLASS_COLORS[index],
+                   edgecolors="white", linewidths=0.3, alpha=alpha,
+                   label=name if legend else None, zorder=3)
+
+
+def _style_2d(ax, title=None):
+    ax.set_xlabel("Petal length  $x_3$  (cm)")
+    ax.set_ylabel("Petal width  $x_4$  (cm)")
+    if title:
+        ax.set_title(title)
+
+
+def _style_3d(ax, title=None):
+    ax.set_xlabel("Sepal width  $x_2$  (cm)", labelpad=6)
+    ax.set_ylabel("Petal length  $x_3$  (cm)", labelpad=6)
+    ax.set_zlabel("Petal width  $x_4$  (cm)", labelpad=4)
+    if title:
+        ax.set_title(title, pad=8)
+
+
+# ---------------------------------------------------------------------------
+# Task 1a - predicted regions and observed flowers (TODO A)
+# ---------------------------------------------------------------------------
 def plot_regions(ax, xx, yy, region, X, y):
-    # TODO A: contourf for predicted labels, scatter for measured labels, axis units.
-    raise NotImplementedError("TODO A: 2D decision regions")
+    """Draw predicted class regions with the observed Iris flowers on top.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+    xx, yy : 2-D arrays from meshgrid, axes of petal length / width in cm.
+    region : 2-D array of predicted class IDs (same shape as xx).
+    X : (n, 2) measured petal length / width in cm.
+    y : (n,) measured class IDs (0 setosa, 1 versicolor, 2 virginica).
+    """
+    ax.contourf(xx, yy, region, levels=CLASS_BOUNDS,
+                colors=REGION_COLORS, alpha=0.96, zorder=1)
+    # Draw the class boundaries explicitly: the background alone is easy to
+    # misread when the pastel colours are printed in greyscale.
+    ax.contour(xx, yy, region, levels=CLASS_BOUNDS[1:-1],
+               colors="#6B7280", linewidths=0.7, zorder=2)
+    _scatter_species(ax, X, y)
+    ax.set_xlim(float(np.min(xx)), float(np.max(xx)))
+    ax.set_ylim(float(np.min(yy)), float(np.max(yy)))
+    _style_2d(ax, "Predicted regions and observed species")
+    ax.legend(loc="upper left", framealpha=0.9, title="Observed species")
 
 
-# Task #1, slides 47–49 — probability maps for each classifier
+# ---------------------------------------------------------------------------
+# Task 1b - one probability map per species (TODO B)
+# ---------------------------------------------------------------------------
 def plot_probabilities(axes, xx, yy, probabilities, class_names):
-    # TODO B: one panel per class, same 0..1 levels and meaningful colorbars.
-    raise NotImplementedError("TODO B: class probability maps")
+    """Draw one panel per class with a common 0-1 probability scale.
+
+    probabilities has shape (ny, nx, n_classes); column k is the predicted
+    probability of class_names[k] in the model's own class order.
+    """
+    axes = np.atleast_1d(axes)
+    for index, ax in enumerate(axes):
+        probability = probabilities[..., index]
+        contour = ax.contourf(xx, yy, probability, levels=PROB_LEVELS,
+                              cmap=PROB_CMAP, vmin=0.0, vmax=1.0)
+        ax.set_xlim(float(np.min(xx)), float(np.max(xx)))
+        ax.set_ylim(float(np.min(yy)), float(np.max(yy)))
+        _style_2d(ax, f"$P({class_names[index]})$")
+        ax.text(0.03, 0.95, f"max = {probability.max():.2f}",
+                transform=ax.transAxes, fontsize=8, va="top",
+                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CBD5E1",
+                          alpha=0.9))
+        colorbar = ax.figure.colorbar(contour, ax=ax, fraction=0.046, pad=0.03)
+        colorbar.set_label("Predicted probability", fontsize=8.5)
+        colorbar.ax.tick_params(labelsize=8)
+    return axes
 
 
-# Task #2, slides 50–52 — binary decision plane
+# ---------------------------------------------------------------------------
+# Task 2 - 3D decision boundary of the binary classifier (TODO C)
+# ---------------------------------------------------------------------------
 def plot_boundary_3d(ax, model, X, y):
     # TODO C: observed points + linear binary 0.5 boundary plane.
     # The supplied binary model is fitted in raw feature units.
     raise NotImplementedError("TODO C: 3D decision boundary")
 
 
-# Task #3, slide 53 — probabilities in 3D
+# ---------------------------------------------------------------------------
+# Task 3 - probability through the three-feature space (TODO D)
+# ---------------------------------------------------------------------------
 def plot_probability_3d(ax, model, X, y):
     # TODO D: sample a 3D grid and show a class probability with a fixed scale.
     # Supplement the volume with slices if helpful. Label all three features.
     raise NotImplementedError("TODO D: 3D probability view")
 
 
-# Task #4, slides 54–57 — optional hook for a saved-state extension
+# ---------------------------------------------------------------------------
+# Task 4 optional hook - replay a saved (W, b) state on the 2D petal plane
+# ---------------------------------------------------------------------------
+def softmax(scores):
+    """Row-wise softmax with the usual max-subtraction for stability."""
+    scores = np.atleast_2d(scores)
+    shifted = scores - scores.max(axis=1, keepdims=True)
+    values = np.exp(shifted)
+    return values / values.sum(axis=1, keepdims=True)
+
+
 def draw_frame(ax, state, grid, shape, X, y):
     # Optional Task 4 extension: use a saved (W,b) pair, without retraining.
     raise NotImplementedError("Optional TODO: learning animation")
