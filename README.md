@@ -88,7 +88,7 @@ python extension.py
   高 $P(\text{virginica})$ 区域与 Task #2 平面的 virginica 一侧一致。
 - Task #4：回放的 301 个状态与 `learning_history.csv` 的逐 epoch 精度完全一致
   （最大误差 0.0）；第 300 个 epoch 在 45 朵验证花上正确 41 朵；
-  17 个验证错误中 3 个 virginica 被判成 versicolor、1 个 versicolor 被判成 virginica。
+  4 个验证错误中 3 个 virginica 被判成 versicolor、1 个 versicolor 被判成 virginica。
 
 ## 实验报告
 
