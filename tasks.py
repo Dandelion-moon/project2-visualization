@@ -232,6 +232,49 @@ def softmax(scores):
     return values / values.sum(axis=1, keepdims=True)
 
 
-def draw_frame(ax, state, grid, shape, X, y):
-    # Optional Task 4 extension: use a saved (W,b) pair, without retraining.
-    raise NotImplementedError("Optional TODO: learning animation")
+def draw_frame(ax, state, grid, shape, X, y, *, scaler=None, xx=None, yy=None,
+               title=None, annotate=True):
+    """Draw one saved-state prediction map on the raw petal-length/width axes.
+
+    Parameters
+    ----------
+    ax : 2-D matplotlib axes.
+    state : (W, b) saved parameters, W shape (2, 3), b shape (3,).
+    grid : (N, 2) probe coordinates.  They are raw centimetres when ``scaler``
+        is given, otherwise already-standardized features.
+    shape : (ny, nx) shape that reshapes the N probe predictions.
+    X : (n, 2) measured petal length / width (raw centimetres).
+    y : (n,) measured labels.
+    scaler : optional fitted StandardScaler; when provided, ``grid`` and ``X``
+        are interpreted in raw centimetres and converted for prediction.
+    xx, yy : meshgrid used for contourf.  When omitted, they must match
+        ``shape`` and are taken from ``grid``.
+    """
+    weights, biases = state
+    weights = np.asarray(weights, dtype=float)
+    biases = np.asarray(biases, dtype=float)
+    grid = np.asarray(grid, dtype=float)
+    if scaler is not None:
+        model_input = scaler.transform(grid)
+        X_to_plot = np.asarray(X, dtype=float)
+    else:
+        model_input = grid
+        X_to_plot = np.asarray(X, dtype=float)
+    probabilities = softmax(model_input @ weights + biases)
+    labels = probabilities.argmax(axis=1).reshape(shape)
+    if xx is None or yy is None:
+        xx, yy = np.meshgrid(np.arange(shape[1]), np.arange(shape[0]))
+
+    ax.contourf(xx, yy, labels, levels=CLASS_BOUNDS, colors=REGION_COLORS,
+                alpha=0.95, zorder=1)
+    ax.contour(xx, yy, labels, levels=CLASS_BOUNDS[1:-1],
+               colors="#6B7280", linewidths=0.6, zorder=2)
+    _scatter_species(ax, X_to_plot, y, s=12, legend=False)
+    _style_2d(ax, title)
+    if annotate:
+        accuracy = float((labels.ravel() == np.asarray(y)).mean()) * 100.0
+        ax.text(0.03, 0.05, f"accuracy (all 150) = {accuracy:.1f}%",
+                transform=ax.transAxes, fontsize=8, va="bottom",
+                bbox=dict(boxstyle="round,pad=0.25", fc="white",
+                          ec="#CBD5E1", alpha=0.9))
+    return ax

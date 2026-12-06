@@ -41,6 +41,12 @@ def main():
         except NotImplementedError as exc:todo+=1;print("TODO",exc)
         finally:plt.close(fig)
     print("Unfinished plotting calls:",todo)
+    if todo == 0:
+        from extension import make_extension
+        evidence = make_extension(args.out)
+        print("TASK4 extension replay:", evidence["extension"],
+              "| validation correct:", evidence["validation_correct"],
+              "/", evidence["validation_total"])
     raise SystemExit(1 if args.completed and todo else 0)
 
 if __name__=="__main__":main()

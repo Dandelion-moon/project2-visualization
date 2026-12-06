@@ -1,0 +1,43 @@
+{
+  "extension": "replay of 301 saved classifier states",
+  "selected_epochs": [
+    0,
+    2,
+    5,
+    15,
+    60,
+    300
+  ],
+  "animation_epochs": 151,
+  "train_accuracy_max_error_vs_csv": 0.0,
+  "validation_accuracy_max_error_vs_csv": 0.0,
+  "final_train_accuracy": 0.9714285714285714,
+  "final_validation_accuracy": 0.9111111111111111,
+  "validation_correct": 41,
+  "validation_total": 45,
+  "validation_confusion_matrix": [
+    [
+      15,
+      0,
+      0
+    ],
+    [
+      0,
+      14,
+      1
+    ],
+    [
+      0,
+      3,
+      12
+    ]
+  ],
+  "selected_epoch_validation_accuracy": {
+    "0": 0.26666666666666666,
+    "2": 0.6,
+    "5": 0.6444444444444445,
+    "15": 0.6888888888888889,
+    "60": 0.8,
+    "300": 0.9111111111111111
+  }
+}
